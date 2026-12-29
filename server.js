@@ -22,6 +22,9 @@ const { URL } = require('url');
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const API_TARGET = (process.env.API_TARGET || 'http://localhost:5570').replace(/\/+$/, '');
 const WWWROOT = path.join(__dirname, 'wwwroot');
+// Static files are served from wwwroot first, then the repo root (so root-level
+// pages like Detail.html / CreateNewDrone.aspx resolve when uploaded as-is).
+const STATIC_ROOTS = [WWWROOT, __dirname];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -116,26 +119,34 @@ function proxy(req, res) {
   req.pipe(upstream);
 }
 
-/** Serve a file from wwwroot with basic path-traversal protection. */
+/** Serve a file from wwwroot (or the repo root) with path-traversal protection. */
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname || '/');
   if (rel === '/') rel = '/OrderForm.html';
+  // Reject any attempt to escape the static roots.
+  rel = rel.replace(/\\/g, '/').replace(/\.\.\//g, '');
 
-  const filePath = path.normalize(path.join(WWWROOT, rel));
-  if (!filePath.startsWith(WWWROOT)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
-    res.end('Forbidden');
-    return;
+  let candidate = null;
+  for (const root of STATIC_ROOTS) {
+    const base = path.normalize(path.join(root, rel));
+    if (!base.startsWith(root)) continue;
+
+    let c = base;
+    if (!fs.existsSync(c) || fs.statSync(c).isDirectory()) {
+      // try .html extension (e.g. /Detail -> /Detail.html)
+      if (!path.extname(c) && fs.existsSync(c + '.html')) {
+        c = c + '.html';
+      } else {
+        continue;
+      }
+    }
+    candidate = c;
+    break;
   }
 
-  let candidate = filePath;
-  if (!fs.existsSync(candidate) || fs.statSync(candidate).isDirectory()) {
-    // try .html extension (e.g. /Detail -> /Detail.html)
-    if (!path.extname(candidate) && fs.existsSync(candidate + '.html')) {
-      candidate = candidate + '.html';
-    } else {
-      candidate = path.join(WWWROOT, 'OrderForm.html'); // SPA-ish fallback
-    }
+  if (!candidate) {
+    // SPA-ish fallback: OrderForm.html from wwwroot
+    candidate = path.join(WWWROOT, 'OrderForm.html');
   }
 
   if (!fs.existsSync(candidate)) {

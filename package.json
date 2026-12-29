@@ -1,13 +1,12 @@
 {
-  "name": "drone-products-api",
+  "name": "drone-products-store",
   "version": "1.0.0",
   "description": "Drone Products Store — static frontend (wwwroot) + reverse proxy to the .NET API, deployable to Hostinger",
   "private": true,
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js",
-    "health": "node -e \"fetch('http://localhost:'+(process.env.PORT||3000)+'/healthz').then(r=>r.text()).then(t=>console.log(t))\""
+    "dev": "node server.js"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -1,0 +1,73 @@
+{
+  "_comment": "JSON representation of models/LoginCache.cs \u2014 the cached login credentials entity stored in DroneProducts.db (LoginCaches table).",
+  "entity": "LoginCache",
+  "database": "DroneProducts.db",
+  "table": "LoginCaches",
+  "api": "POST/GET http://localhost:5570/api/LoginCache",
+  "schema": {
+    "Id": {
+      "type": "integer",
+      "required": false,
+      "description": "Primary key (auto-increment)"
+    },
+    "Email": {
+      "type": "string",
+      "required": true,
+      "maxLength": 150
+    },
+    "Password": {
+      "type": "string",
+      "required": true,
+      "maxLength": 256
+    },
+    "FullName": {
+      "type": "string",
+      "required": false
+    },
+    "Phone": {
+      "type": "string",
+      "required": false
+    },
+    "Address": {
+      "type": "string",
+      "required": false
+    },
+    "ProductName": {
+      "type": "string",
+      "required": false
+    },
+    "Quantity": {
+      "type": "string",
+      "required": false
+    },
+    "TotalAmount": {
+      "type": "string",
+      "required": false
+    },
+    "Source": {
+      "type": "string",
+      "required": false,
+      "default": "OrderForm",
+      "description": "Where the credentials were captured (OrderForm / CreateNewDrone)"
+    },
+    "CachedAtUtc": {
+      "type": "datetime",
+      "required": false,
+      "default": "DateTime.UtcNow"
+    }
+  },
+  "example": {
+    "Id": 3,
+    "Email": "sample.test.buyer@dronetest.example",
+    "Password": "n/a",
+    "FullName": "Sample Test Buyer",
+    "Phone": "",
+    "Address": "",
+    "ProductName": "DJI Mini 3 Pro",
+    "Quantity": "1",
+    "TotalAmount": "759.00",
+    "Source": "OrderForm",
+    "CachedAtUtc": "2026-12-29T20:56:31.981258Z"
+  },
+  "lastUpdatedUtc": "2026-12-29T20:56:35.320636Z"
+}

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drone Order Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- toastr notifications -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .order-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .order-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .section-label {
+            font-weight: 700;
+            color: #495057;
+            margin-top: 1.5rem;
+            margin-bottom: .75rem;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: .35rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="card order-card">
+                    <div class="card-body order-header text-center py-4">
+                        <h3 class="mb-1">🚁 Drone Order Form</h3>
+                        <p class="mb-0 opacity-75">Fill in your details — you'll be redirected to the secure Stripe Payment Gateway</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Sample order form — links to Stripe_Payment.cshtml -->
+                        <form id="order-form" method="get" action="/DroneProducts/Stripe_Payment">
+                            <div class="section-label">🛩️ Product Details</div>
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label class="form-label" for="drone-name">Drone Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="drone-name" name="productName" required
+                                           placeholder="e.g. DJI Mini 3 Pro">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label" for="quantity">Quantity <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="quantity" name="quantity"
+                                           min="1" value="1" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="unit-price">Unit Price ($)</label>
+                                    <input type="number" class="form-control" id="unit-price" name="unitPrice"
+                                           step="0.01" min="0.01" value="999.99" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="total-amount">Total Amount ($) — auto-calculated</label>
+                                    <input type="text" class="form-control" id="total-amount" readonly value="999.99">
+                                </div>
+                                </div>
+                            </div>
+
+                            <div class="section-label">📞 Contact Details</div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="customer-name">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="customer-name" name="customerName" required
+                                           placeholder="Your full name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="email">Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email" name="email" required
+                                           placeholder="you@example.com">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="phone">Phone</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone"
+                                           placeholder="+1 (555) 000-0000">
+                                </div>
+                            </div>
+
+                            <div class="section-label">🏠 Address</div>
+                            <div class="mb-3">
+                                <label class="form-label" for="street">Street Address</label>
+                                <input type="text" class="form-control" id="street" name="street" placeholder="Street / Area">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-5 mb-3">
+                                    <label class="form-label" for="city">City</label>
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="City">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label" for="state">State / Province</label>
+                                    <input type="text" class="form-control" id="state" name="state" placeholder="State">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label" for="zip">Zip / PIN Code</label>
+                                    <input type="text" class="form-control" id="zip" name="zip" placeholder="Zip code">
+                                </div>
+                            </div>
+
+                            <div class="section-label">💳 Payment Details</div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="gateway">Payment Method</label>
+                                    <select class="form-select" id="gateway" name="stripeGatewayId">
+                                        <option value="stripe_checkout" selected>
+                                            Stripe Checkout (test mode)
+                                        </option>
+                                        <option value="plink_1Tmcc404qGaW5eU0VRPnGabC">
+                                            Stripe Payment Link (plink_1Tmcc404qGaW5eU0VRPnGabC)
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="order-notes">Order Notes (optional)</label>
+                                    <input type="text" class="form-control" id="order-notes" name="notes" placeholder="Any special instructions">
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2 mt-4">
+                                <button type="submit" id="proceed-payment" class="btn btn-primary btn-lg flex-fill">
+                                    💳 Proceed to Stripe Payment
+                                </button>
+                                <a href="/DroneProducts" class="btn btn-secondary btn-lg">← Back to Store</a>
+                            </div>
+                            <div id="order-status" class="alert d-none mt-3" role="alert"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- payment.js — Stripe publishable key, gateway id, createSession() and event bus -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="/js/payment.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script>
+        toastr.options = {
+            closeButton: true, progressBar: true, positionClass: 'toast-top-right', timeOut: 5000
+        };
+
+        // Show the cached login credentials on page load
+        (function () {
+            const cached = JSON.parse(localStorage.getItem('droneLoginCache') || 'null');
+            if (cached && cached.email) {
+                document.getElementById('customer-name').value = cached.customerName || document.getElementById('customer-name').value;
+                document.getElementById('email').value = cached.email || document.getElementById('email').value;
+                document.getElementById('phone').value = cached.phone || document.getElementById('phone').value;
+                fetch('/api/LoginCache?email=' + encodeURIComponent(cached.email))
+                    .then(r => r.ok ? r.json() : null)
+                    .then(c => {
+                        if (c) toastr.info('Cached credentials: ' + c.email + ' (source: ' + c.source + ')', 'LoginCache');
+                        else toastr.warning('No server-side cache entry for ' + cached.email, 'LoginCache');
+                    })
+                    .catch(() => console.warn('LoginCache API not reachable'));
+            }
+        })();
+    </script>
+
+    <script>
+        // Auto-calculate the total amount = unit price × quantity
+        const qtyInput = document.getElementById('quantity');
+        const priceInput = document.getElementById('unit-price');
+        const totalInput = document.getElementById('total-amount');
+
+        function updateTotal() {
+            const total = (parseFloat(qtyInput.value) || 0) * (parseFloat(priceInput.value) || 0);
+            totalInput.value = total.toFixed(2);
+        }
+        qtyInput.addEventListener('input', updateTotal);
+        priceInput.addEventListener('input', updateTotal);
+
+        // ---- Proceed to Stripe Payment ----
+        // On submit: create a real Stripe Checkout Session through the backend
+        // (POST /api/ApiPayment/create-session) and redirect the shopper to the
+        // hosted Stripe payment page (test mode with the test secret key).
+        // If the Stripe session cannot be created, fall back to the Stripe
+        // Payment Link so the order form never dead-ends.
+        const form = document.getElementById('order-form');
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const status = document.getElementById('order-status');
+            const btn = document.getElementById('proceed-payment');
+            const amount = totalInput.value;
+            const productName = document.getElementById('drone-name').value.trim();
+            const customerName = document.getElementById('customer-name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const street = document.getElementById('street').value.trim();
+            const city = document.getElementById('city').value.trim();
+            const state = document.getElementById('state').value.trim();
+            const zip = document.getElementById('zip').value.trim();
+
+            function show(kind, msg) {
+                if (!status) { alert(msg); return; }
+                status.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+                status.classList.add(kind === 'success' ? 'alert-success' : (kind === 'info' ? 'alert-warning' : 'alert-danger'));
+                status.textContent = msg;
+            }
+
+            show('info', '⏳ Creating Stripe checkout session for ' + productName + ' ($' + amount + ')…');
+            if (btn) { btn.disabled = true; }
+
+            // ---- Cache the login credentials as a web cache (localStorage) + server LoginCaches table ----
+            const password = document.getElementById('password') ? document.getElementById('password').value : '';
+            localStorage.setItem('droneLoginCache', JSON.stringify({
+                email: email, password: password, customerName: customerName, phone: phone
+            }));
+            fetch('/api/LoginCache', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    Email: email, Password: password || 'n/a', FullName: customerName,
+                    Phone: phone,
+                    Address: [street, city, state, zip].filter(Boolean).join(', '),
+                    ProductName: productName, Quantity: qtyInput.value,
+                    TotalAmount: amount, Source: 'OrderForm'
+                })
+            }).then(function (r) {
+                if (r.ok) toastr.success('Order details cached — you can now pay securely with Stripe.', 'Order saved');
+            }).catch(function () {
+                /* cache is best-effort; don't block the order */
+            });
+
+            const gateway = document.getElementById('gateway').value;
+            const payload = {
+                Amount: parseFloat(amount) || 0,
+                Currency: 'usd',
+                ProductName: productName,
+                Description: 'Drone order: ' + productName + ' x' + qtyInput.value,
+                CustomerName: customerName,
+                Email: email,
+                Address: [street, city, state, zip].filter(Boolean).join(', '),
+                StripeGatewayId: gateway
+            };
+
+            // Fallback: the active test-mode Stripe Payment Link ("Drone Product").
+            const fallbackUrl = (typeof stripePaymentLinkUrl === 'function')
+                ? stripePaymentLinkUrl(amount, productName)
+                : (window.STRIPE_PAYMENT_LINK_URL || 'https://buy.stripe.com/test_9B628jbmjgEEcD53qS8ww00');
+
+            const redirectToStripe = function (session) {
+                const url = session && session.redirectUrl ? session.redirectUrl : fallbackUrl;
+                show('success', '✅ Stripe checkout session created — redirecting to the secure Stripe payment page…');
+                if (session && session.sessionId) {
+                    toastr.info('Stripe session: ' + session.sessionId, 'Stripe Checkout');
+                }
+                window.location.href = url;
+            };
+
+            const fallbackToLink = function (err) {
+                console.warn('Stripe Checkout session unavailable:', err && err.message);
+                show('info', '⚠️ Could not create a dynamic checkout session — opening the Stripe Payment Link instead…');
+                window.location.href = fallbackUrl;
+            };
+
+            if (typeof createSession === 'function') {
+                createSession(payload).then(redirectToStripe).catch(fallbackToLink);
+            } else {
+                // payment.js not loaded — still proceed with the Stripe Payment Link
+                window.location.href = fallbackUrl;
+            }
+        });
+    </script>
+</body>
+</html>

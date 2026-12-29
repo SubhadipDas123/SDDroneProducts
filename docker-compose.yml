@@ -1,0 +1,60 @@
+version: "3.8"
+
+services:
+  # ── Redis server (official image: https://hub.docker.com/_/redis) ──
+  # This is the cache the API reads/writes (ConnectionStrings:Redis -> redis:6379).
+  redis:
+    image: redis:latest
+    container_name: redis-cache
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"        # host:container
+    volumes:
+      - redis-data:/data   # persists the cache across container restarts
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # ── Redis MCP server (https://hub.docker.com/r/mcp/redis) ──
+  # The mcp/redis image is an MCP server that talks to a Redis instance; it does
+  # not host Redis itself, so it points at the `redis` service above.
+  redis-mcp:
+    image: mcp/redis:latest
+    container_name: redis-mcp
+    stdin_open: true
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_USERNAME=default
+      - REDIS_PWD=
+      - REDIS_SSL=False
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  droneproducts:
+    build: .
+    image: droneproductsapi:latest
+    container_name: droneproducts-api
+    ports:
+      - "5600:8080"   # host:container
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DroneDbPath=/app/data/DroneProducts.db
+      - ConnectionStrings__Redis=redis:6379
+      - Redis__Url=redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - droneproducts-data:/app/data   # persists SQLite across container restarts
+    restart: unless-stopped
+
+volumes:
+  droneproducts-data:
+  redis-data:

@@ -1,0 +1,168 @@
+@model DroneProductsApi.Models.DroneProduct
+
+@{
+    ViewData["Title"] = "Edit Product";
+}
+
+<link rel="stylesheet" href="~/css/drone-store.css" />
+
+<div class="drone-store-bg">
+    <div class="container-fluid p-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="store-header text-white p-4">
+                    <h2 class="mb-0">✏️ Edit Drone Product</h2>
+                    <p class="mb-0 mt-2 opacity-75">Update Product Information</p>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-8 mb-4">
+                    <div class="card drone-card">
+                        <div class="card-body">
+                            <h5 class="card-title">📝 Product Details</h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Name" class="form-label">Product Name</label>
+                                    <input asp-for="Name" class="form-control" placeholder="Enter drone name" />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Price" class="form-label">Price ($)</label>
+                                    <input asp-for="Price" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Description" class="form-label">Description</label>
+                                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter product description"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="ImageUrl" class="form-label">Image URL</label>
+                                <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
+                                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label asp-for="Category" class="form-label">Category</label>
+                                    <select asp-for="Category" class="form-select">
+                                        <option value="">Select Category</option>
+                                        <option value="Professional">Professional</option>
+                                        <option value="Consumer">Consumer</option>
+                                        <option value="Racing">Racing</option>
+                                        <option value="Photography">Photography</option>
+                                    </select>
+                                    <span asp-validation-for="Category" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label asp-for="Brand" class="form-label">Brand</label>
+                                    <input asp-for="Brand" class="form-control" placeholder="Enter brand name" />
+                                    <span asp-validation-for="Brand" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label asp-for="StockQuantity" class="form-label">Stock Quantity</label>
+                                    <input asp-for="StockQuantity" class="form-control" type="number" min="0" />
+                                    <span asp-validation-for="StockQuantity" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <div class="card drone-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">🖼️ Product Preview</h5>
+                            <div class="text-center">
+                                <img id="imagePreview" 
+                                     src="@(!string.IsNullOrEmpty(Model?.ImageUrl) ? Model.ImageUrl : "/images/Drone_1.jpeg")" 
+                                     class="img-fluid rounded mb-3" 
+                                     alt="Product Preview" 
+                                     style="max-height: 200px; object-fit: cover;">
+                                <h6 class="product-name">@(Model?.Name ?? "Product Name")</h6>
+                                <div class="price-tag">$<span id="pricePreview">@(Model?.Price ?? 0)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card drone-card">
+                        <div class="card-body">
+                            <h5 class="card-title">🎯 Actions</h5>
+                            <div class="row">
+                                <div class="col-md-3 mb-2">
+                                    <button type="submit" class="btn btn-edit w-100">
+                                        💾 Save Changes
+                                    </button>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a href="/DroneProducts" class="btn btn-create w-100">
+                                        🏠 Back to Store
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a href="/DroneProducts/Details/@Model?.Id" class="btn btn-details w-100">
+                                        👁️ View Details
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <a href="/DroneProducts/ProductSpecifications/@Model?.Id" class="btn btn-specs w-100">
+                                        🔧 Specifications
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const imageUrlInput = document.querySelector('input[name="ImageUrl"]');
+    const nameInput = document.querySelector('input[name="Name"]');
+    const priceInput = document.querySelector('input[name="Price"]');
+    const imagePreview = document.getElementById('imagePreview');
+    const pricePreview = document.getElementById('pricePreview');
+    const productName = document.querySelector('.product-name');
+
+    if (imageUrlInput) {
+        imageUrlInput.addEventListener('input', function() {
+            if (this.value) {
+                imagePreview.src = this.value;
+            }
+        });
+    }
+
+    if (nameInput) {
+        nameInput.addEventListener('input', function() {
+            productName.textContent = this.value || 'Product Name';
+        });
+    }
+
+    if (priceInput) {
+        priceInput.addEventListener('input', function() {
+            pricePreview.textContent = this.value || '0';
+        });
+    }
+});
+</script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

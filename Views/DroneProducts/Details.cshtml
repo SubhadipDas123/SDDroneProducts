@@ -1,0 +1,134 @@
+@model DroneProductsApi.Models.DroneProduct
+
+@{
+    ViewData["Title"] = "Drone Product Details";
+}
+
+<link rel="stylesheet" href="~/css/drone-store.css" />
+
+<div class="drone-store-bg">
+    <div class="container-fluid p-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="store-header text-white p-4">
+                    <h2 class="mb-0">👁️ Product Details</h2>
+                    <p class="mb-0 mt-2 opacity-75">Complete information about @Model.Name</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card drone-card h-100">
+                    <img src="@(!string.IsNullOrEmpty(Model.ImageUrl) ? Model.ImageUrl : "/images/Drone_1.jpeg")" 
+                         class="card-img-top" 
+                         alt="@Model.Name" 
+                         style="height: 350px; object-fit: cover;">
+                    <div class="card-body text-center">
+                        <h4 class="card-title">@Model.Name</h4>
+                        <div class="price-tag mb-3">@DroneProductsApi.PriceFormat.Usd(Model.Price)</div>
+                        <div class="availability-status">
+                            @if (Model.IsAvailable)
+                            {
+                                <span class="badge bg-success fs-6">✅ Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary fs-6">❌ Out of Stock</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card drone-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">📝 Product Information</h5>
+                        <dl class="row">
+                            <dt class="col-sm-4">🏷️ Product ID:</dt>
+                            <dd class="col-sm-8">#@Model.Id</dd>
+                            
+                            <dt class="col-sm-4">💼 Name:</dt>
+                            <dd class="col-sm-8">@Model.Name</dd>
+                            
+                            <dt class="col-sm-4">💰 Price:</dt>
+                            <dd class="col-sm-8"><strong>@DroneProductsApi.PriceFormat.Usd(Model.Price)</strong></dd>
+                            
+                            <dt class="col-sm-4">📝 Description:</dt>
+                            <dd class="col-sm-8">@(Model.Description ?? "No description available")</dd>
+                            
+                            <dt class="col-sm-4">📦 Status:</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.IsAvailable)
+                                {
+                                    <span class="text-success">✅ In Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">❌ Out of Stock</span>
+                                }
+                            </dd>
+                        </dl>
+                        
+                        <hr>
+                        
+                        <h6>🚀 Quick Actions</h6>
+                        <div class="d-grid gap-2">
+                            <a href="/DroneProducts/ProductSpecifications/@Model.Id" class="btn btn-specs">
+                                🔧 View Specifications
+                            </a>
+                            <a href="/Payment?amount=@Model.Price&productName=@Model.Name" class="btn btn-payment">
+                                💳 Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card drone-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="/DroneProducts" class="btn btn-create">
+                                ← Back to Store
+                            </a>
+                            
+                            <div>
+                                <a href="/DroneProducts/Edit/@Model.Id" class="btn btn-edit me-2">
+                                    ✏️ Edit Product
+                                </a>
+                                <a href="/DroneProducts/Delete/@Model.Id" class="btn btn-delete">
+                                    🗑️ Delete Product
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Links -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card drone-card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">🔗 Explore More</h6>
+                        <a href="/DroneProducts/Create" class="btn btn-specs btn-sm me-2">
+                            ➕ Add New Product
+                        </a>
+                        <a href="https://sddroneproducts.com" target="_blank" class="btn btn-frontend btn-sm me-2">
+                            🌐 Frontend App
+                        </a>
+                        <a href="/swagger" target="_blank" class="btn btn-api btn-sm">
+                            🔧 API Docs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

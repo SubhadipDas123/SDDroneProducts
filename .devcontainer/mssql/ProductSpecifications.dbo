@@ -1,0 +1,68 @@
+PRAGMA foreign_keys = ON;
+-- 1. Brands Table
+CREATE TABLE IF NOT EXISTS Brands (
+    BrandId INTEGER PRIMARY KEY AUTOINCREMENT,
+    BrandName TEXT NOT NULL UNIQUE
+);
+-- 2. Categories Table
+CREATE TABLE IF NOT EXISTS Categories (
+    CategoryId INTEGER PRIMARY KEY AUTOINCREMENT,
+    CategoryName TEXT NOT NULL UNIQUE
+);
+-- 3. DroneProducts Core Table
+CREATE TABLE IF NOT EXISTS DroneProducts (
+    ProductId INTEGER PRIMARY KEY AUTOINCREMENT,
+    Name TEXT NOT NULL,
+    Price REAL NOT NULL CHECK(Price > 0),
+    Description TEXT DEFAULT '',
+    ImageUrl TEXT DEFAULT '',
+    IsAvailable BOOLEAN NOT NULL DEFAULT 1 CHECK(IsAvailable IN (0, 1)),
+    StockQuantity INTEGER NOT NULL DEFAULT 10 CHECK(StockQuantity >= 0),
+    BrandId INTEGER NOT NULL,
+    CategoryId INTEGER NOT NULL,
+    FOREIGN KEY (BrandId) REFERENCES Brands(BrandId),
+    FOREIGN KEY (CategoryId) REFERENCES Categories(CategoryId)
+);
+-- 4. TechnicalSpecifications Table
+CREATE TABLE IF NOT EXISTS TechnicalSpecifications (
+    ProductId INTEGER PRIMARY KEY,
+    FlightTime TEXT DEFAULT '30 minutes',
+    MaxSpeed TEXT DEFAULT '65 km/h',
+    CameraResolution TEXT DEFAULT '4K Ultra HD',
+    Range TEXT DEFAULT '10 km',
+    Weight TEXT DEFAULT '899g',
+    Battery TEXT DEFAULT '3500mAh LiPo',
+    GPS TEXT DEFAULT 'Dual GPS/GLONASS',
+    ObstacleAvoidance TEXT DEFAULT '360° sensors',
+    FOREIGN KEY (ProductId) REFERENCES DroneProducts(ProductId) ON DELETE CASCADE
+);
+-- 5. CameraFeatures Table
+CREATE TABLE IF NOT EXISTS CameraFeatures (
+    ProductId INTEGER PRIMARY KEY,
+    HasVideoRecording BOOLEAN NOT NULL DEFAULT 1 CHECK(HasVideoRecording IN (0, 1)),
+    HasHDRSupport BOOLEAN NOT NULL DEFAULT 1 CHECK(HasHDRSupport IN (0, 1)),
+    HasGimbal BOOLEAN NOT NULL DEFAULT 1 CHECK(HasGimbal IN (0, 1)),
+    HasSlowMotion BOOLEAN NOT NULL DEFAULT 1 CHECK(HasSlowMotion IN (0, 1)),
+    PhotoResolution TEXT DEFAULT '20MP',
+    FOREIGN KEY (ProductId) REFERENCES DroneProducts(ProductId) ON DELETE CASCADE
+);
+-- 6. SafetyFeatures Table
+CREATE TABLE IF NOT EXISTS SafetyFeatures (
+    ProductId INTEGER PRIMARY KEY,
+    HasReturnToHome BOOLEAN NOT NULL DEFAULT 1 CHECK(HasReturnToHome IN (0, 1)),
+    HasLowBatteryAlert BOOLEAN NOT NULL DEFAULT 1 CHECK(HasLowBatteryAlert IN (0, 1)),
+    HasGeofencing BOOLEAN NOT NULL DEFAULT 1 CHECK(HasGeofencing IN (0, 1)),
+    HasEmergencyLanding BOOLEAN NOT NULL DEFAULT 1 CHECK(HasEmergencyLanding IN (0, 1)),
+    HasWindResistance BOOLEAN NOT NULL DEFAULT 1 CHECK(HasWindResistance IN (0, 1)),
+    FOREIGN KEY (ProductId) REFERENCES DroneProducts(ProductId) ON DELETE CASCADE
+);
+-- 7. SmartFeatures Table
+CREATE TABLE IF NOT EXISTS SmartFeatures (
+    ProductId INTEGER PRIMARY KEY,
+    HasActiveTrack BOOLEAN NOT NULL DEFAULT 1 CHECK(HasActiveTrack IN (0, 1)),
+    HasQuickShots BOOLEAN NOT NULL DEFAULT 1 CHECK(HasQuickShots IN (0, 1)),
+    HasHyperlapse BOOLEAN NOT NULL DEFAULT 1 CHECK(HasHyperlapse IN (0, 1)),
+    HasPanoramaMode BOOLEAN NOT NULL DEFAULT 1 CHECK(HasPanoramaMode IN (0, 1)),
+    HasFPVMode BOOLEAN NOT NULL DEFAULT 1 CHECK(HasFPVMode IN (0, 1)),
+    FOREIGN KEY (ProductId) REFERENCES DroneProducts(ProductId) ON DELETE CASCADE
+);

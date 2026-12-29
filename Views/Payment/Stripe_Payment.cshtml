@@ -1,0 +1,223 @@
+@model DroneProductsApi.Models.PaymentRequest
+
+@{
+    ViewData["Title"] = "Stripe Payment";
+}
+
+<link rel="stylesheet" href="~/css/drone-store.css" />
+
+<div class="drone-store-bg">
+    <div class="container-fluid p-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="store-header text-white p-4">
+                    <h2 class="mb-0">💳 Stripe Payment Gateway</h2>
+                    <p class="mb-0 mt-2 opacity-75">Secure payment processing with Stripe</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card drone-card">
+                    <div class="card-body">
+                        <h5 class="card-title">🧾 Order Summary & Payment</h5>
+
+                        <div class="alert alert-info">
+                            <strong>Drone Name:</strong> @(Model?.ProductName ?? "Professional Drone")<br>
+                            <strong>Quantity:</strong> @(ViewBag.Quantity ?? 1)<br>
+                            <strong>Unit Price:</strong> @DroneProductsApi.PriceFormat.Usd((decimal)(ViewBag.UnitPrice ?? 999.99m))<br>
+                            <strong>Total Amount:</strong> <span class="fw-bold text-success">@DroneProductsApi.PriceFormat.Usd(Model?.Amount ?? 999.99m)</span>
+                        </div>
+
+                        <div class="alert alert-light border">
+                            <strong>📞 Contact Details</strong><br>
+                            Name: @(Model?.CustomerName ?? "Guest Customer")<br>
+                            Email: @(Model?.Email ?? "-")<br>
+                            Phone: @(string.IsNullOrWhiteSpace(ViewBag.Phone as string) ? "-" : ViewBag.Phone)
+                        </div>
+
+                        <div class="alert alert-light border">
+                            <strong>🏠 Delivery Address</strong><br>
+                            @(Model?.Address ?? "-")
+                            @if (!string.IsNullOrWhiteSpace(ViewBag.Notes as string))
+                            {
+                                <br><small class="text-muted">📝 Notes: @ViewBag.Notes</small>
+                            }
+                        </div>
+
+                        <div class="alert alert-light border">
+                            <strong>💳 Payment Details</strong><br>
+                            Gateway: Stripe Payment Link (<code>pmc_1Tmc9V04qGaW5eU07WptnNge</code>)<br>
+                            Method: Card (via Stripe Elements below)
+                        </div>
+
+                        <!-- Live event status panel (success / failure confirmations) -->
+                        <div id="payment-status" class="alert d-none" role="alert"></div>
+
+                        <form id="payment-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Cardholder Name</label>
+                                    <input type="text" class="form-control" id="cardholder-name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Card Information</label>
+                                <div id="card-element" class="form-control" style="height: 40px; padding: 10px;">
+                                    <!-- Stripe Elements will create form elements here -->
+                                </div>
+                                <div id="card-errors" role="alert" class="text-danger mt-2"></div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <button type="submit" id="submit-payment" class="btn btn-payment w-100">
+                                        💳 Process Payment — @DroneProductsApi.PriceFormat.Usd(Model?.Amount ?? 999.99m)
+                                    </button>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <a href="/OrderForm.html" class="btn btn-warning w-100">
+                                        ← Edit Order Details
+                                    </a>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <a href="/DroneProducts/ProductSpecifications" class="btn btn-secondary w-100">
+                                        ← Back to Specifications
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="text-muted mt-3">
+                                <small>
+                                    <strong>Note:</strong> This is a demo payment form. No actual payment will be processed.
+                                    Gateway: <a href="https://buy.stripe.com/test_pmc_1Tmc9V04qGaW5eU07WptnNge" target="_blank" rel="noopener">Stripe Payment Link</a>
+                                </small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script src="~/js/payment.js"></script>
+<script>
+    // Use the shared publishable key from payment.js when available
+    const STRIPE_KEY = window.STRIPE_PUBLISHABLE_KEY || 'pk_test_your_publishable_key_here';
+    const stripe = Stripe(STRIPE_KEY);
+    const elements = stripe.elements();
+
+    // Create card element
+    const cardElement = elements.create('card');
+    cardElement.mount('#card-element');
+    cardElement.on('change', (event) => {
+        const displayError = document.getElementById('card-errors');
+        if (event.error) {
+            displayError.textContent = event.error.message;
+        } else {
+            displayError.textContent = '';
+        }
+    });
+
+    // ---- Payment event bus: emit + listen for success / failure events ----
+    function emitPaymentEvent(type, detail) {
+        document.dispatchEvent(new CustomEvent(type, { detail: detail }));
+    }
+
+    function showStatus(kind, message) {
+        const panel = document.getElementById('payment-status');
+        if (!panel) return;
+        panel.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+        panel.classList.add(kind === 'success' ? 'alert-success' : (kind === 'processing' ? 'alert-warning' : 'alert-danger'));
+        panel.innerHTML = message;
+    }
+
+    // Listeners — confirmation of Success and Failure events
+    document.addEventListener('payment:processing', (e) => {
+        showStatus('processing', '⏳ Processing payment' + (e.detail?.amount ? ' of ' + e.detail.amount : '') + '… please wait.');
+        const btn = document.getElementById('submit-payment');
+        if (btn) { btn.disabled = true; btn.dataset.originalText = btn.innerHTML; btn.innerHTML = '⏳ Processing…'; }
+    });
+
+    document.addEventListener('payment:success', (e) => {
+        showStatus('success',
+            '✅ <strong>Payment Successful!</strong> ' +
+            (e.detail?.message || 'Payment token created.') +
+            (e.detail?.transactionId ? '<br>Transaction ID: <code>' + e.detail.transactionId + '</code>' : '') +
+            '<br><a href="/DroneProducts/Success" class="alert-link">View receipt →</a>');
+        console.log('[payment:success]', e.detail);
+        const btn = document.getElementById('submit-payment');
+        if (btn) { btn.disabled = false; btn.innerHTML = '✅ Paid — Pay Again'; }
+    });
+
+    document.addEventListener('payment:failure', (e) => {
+        showStatus('failure',
+            '❌ <strong>Payment Failed.</strong> ' +
+            (e.detail?.message || 'An unknown error occurred. Please try again.'));
+        console.error('[payment:failure]', e.detail);
+        const btn = document.getElementById('submit-payment');
+        if (btn) { btn.disabled = false; if (btn.dataset.originalText) btn.innerHTML = btn.dataset.originalText; }
+    });
+
+    // Handle form submission via the Process Payment button
+    const form = document.getElementById('payment-form');
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const name = document.getElementById('cardholder-name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const amount = @(Model?.Amount ?? 999.99m);
+
+        if (!name || !email) {
+            emitPaymentEvent('payment:failure', { message: 'Cardholder name and email are required.' });
+            return;
+        }
+
+        emitPaymentEvent('payment:processing', { amount: amount, productName: '@(Model?.ProductName ?? "Professional Drone")' });
+
+        try {
+            const { token, error } = await stripe.createToken(cardElement);
+
+            if (error) {
+                document.getElementById('card-errors').textContent = error.message;
+                emitPaymentEvent('payment:failure', { message: error.message, code: error.code });
+                return;
+            }
+
+            // Send token to server to record the payment session
+            try {
+                const resp = await fetch('http://localhost:5600/api/payment/create-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        Amount: amount,
+                        ProductName: '@(Model?.ProductName ?? "Professional Drone")',
+                        CustomerName: name,
+                        Email: email
+                    })
+                });
+                const json = resp.ok ? await resp.json() : null;
+                emitPaymentEvent('payment:success', {
+                    message: 'Demo payment recorded. (No real charge was made.)',
+                    transactionId: json?.sessionId || token.id
+                });
+            } catch (apiErr) {
+                // API unreachable — the Stripe token itself was still created successfully
+                emitPaymentEvent('payment:success', {
+                    message: 'Payment token created successfully! (Demo mode — API offline.)',
+                    transactionId: token.id
+                });
+            }
+        } catch (err) {
+            emitPaymentEvent('payment:failure', { message: err.message || 'Unexpected error during payment.' });
+        }
+    });
+</script>

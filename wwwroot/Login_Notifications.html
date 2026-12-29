@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toastr Notifications in HTML5</title>
+  <!-- 1. Toastr CSS -->
+  <link rel="stylesheet" href="https://cloudflare.com">
+</head>
+<body>
+
+  <button onclick="showSuccess()">Show Success</button>
+  <button onclick="showError()">Show Error</button>
+  <button onclick="showWarning()">Show Warning</button>
+  <button onclick="showInfo()">Show Info</button>
+
+  <!-- 2. jQuery (Required by Toastr) -->
+  <script src="https://cloudflare.com"></script>
+  <!-- 3. Toastr JS -->
+  <script src="https://cloudflare.com"></script>
+
+  <script>
+    // Optional global configuration
+    toastr.options = {
+      "closeButton": true,
+      "progressBar": true,
+      "positionClass": "toast-top-right",
+      "timeOut": "4000"
+    };
+
+    function showSuccess() {
+      toastr.success('Your changes have been saved.', 'Success');
+    }
+
+    function showError() {
+      toastr.error('Something went wrong!', 'Error');
+    }
+
+    function showWarning() {
+      toastr.warning('Please check your input fields.', 'Warning');
+    }
+
+    function showInfo() {
+      toastr.info('New updates are available.', 'Info');
+    }
+  </script>
+
+</body>
+</html>

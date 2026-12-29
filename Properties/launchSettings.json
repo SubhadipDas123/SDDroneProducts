@@ -1,0 +1,18 @@
+{
+  "profiles": {
+    "DroneProductsApi": {
+      "commandName": "DroneDevelopmentProject",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5600",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "FRONTEND_URL": "http://localhost:5600",
+        "BACKEND_URL": "http://localhost:5570",
+        "postgresSQL ": "http://localhost:5432",
+        "redis": "http://localhost:6379",
+        "SUPABASE_URL": "https://pctvxdrwsikefnmuwkzj.supabase.co"
+      }
+    }
+  }
+}

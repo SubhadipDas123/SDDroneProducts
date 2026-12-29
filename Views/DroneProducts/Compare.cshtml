@@ -1,0 +1,107 @@
+@model IEnumerable<DroneProductsApi.Models.DroneProduct>
+
+@{
+    ViewData["Title"] = "Compare Drone Products";
+}
+
+<link rel="stylesheet" href="~/css/drone-store.css" />
+
+<div class="drone-store-bg">
+    <div class="container-fluid p-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="store-header text-white p-4">
+                    <h2 class="mb-0">⚖️ Compare Drone Products</h2>
+                    <p class="mb-0 mt-2 opacity-75">Side-by-side comparison of selected drones</p>
+                </div>
+            </div>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row">
+                @foreach (var drone in Model)
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card drone-card h-100">
+                            <img src="@(!string.IsNullOrEmpty(drone.ImageUrl) ? drone.ImageUrl : "/images/Drone_" + ((drone.Id % 6) + 1) + ".jpeg")" 
+                                 class="card-img-top" 
+                                 alt="@drone.Name" 
+                                 style="height: 200px; object-fit: cover;">
+                            <div class="card-body">
+                                <h5 class="card-title">@drone.Name</h5>
+                                <div class="price-tag mb-3">@DroneProductsApi.PriceFormat.Usd(drone.Price)</div>
+                                
+                                <h6>📊 Specifications</h6>
+                                <ul class="list-unstyled small">
+                                    <li><strong>⏱️ Flight Time:</strong> @drone.FlightTime</li>
+                                    <li><strong>🚀 Max Speed:</strong> @drone.MaxSpeed</li>
+                                    <li><strong>📹 Camera:</strong> @drone.CameraResolution</li>
+                                    <li><strong>📡 Range:</strong> @drone.Range</li>
+                                    <li><strong>⚖️ Weight:</strong> @drone.Weight</li>
+                                    <li><strong>📸 Photo:</strong> @drone.PhotoResolution</li>
+                                </ul>
+                                
+                                <h6>✨ Features</h6>
+                                <div class="feature-badges">
+                                    @if (drone.HasActiveTrack)
+                                    {
+                                        <span class="badge bg-success">🎯 ActiveTrack</span>
+                                    }
+                                    @if (drone.HasFPVMode)
+                                    {
+                                        <span class="badge bg-info">🥽 FPV Mode</span>
+                                    }
+                                    @if (drone.HasHyperlapse)
+                                    {
+                                        <span class="badge bg-warning">⏩ Hyperlapse</span>
+                                    }
+                                    @if (drone.HasQuickShots)
+                                    {
+                                        <span class="badge bg-primary">📱 QuickShots</span>
+                                    }
+                                    @if (drone.HasPanoramaMode)
+                                    {
+                                        <span class="badge bg-secondary">🌅 Panorama</span>
+                                    }
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <a href="/DroneProducts/Details/@drone.Id" class="btn btn-details btn-sm">
+                                        👁️ View Details
+                                    </a>
+                                    <a href="/Payment?amount=@drone.Price&productName=@drone.Name" class="btn btn-payment btn-sm">
+                                        💳 Buy Now
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-12">
+                    <div class="card drone-card">
+                        <div class="card-body text-center">
+                            <h5>No products selected for comparison</h5>
+                            <a href="/DroneProducts" class="btn btn-create">← Back to Store</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card drone-card">
+                    <div class="card-body text-center">
+                        <a href="/DroneProducts" class="btn btn-create">← Back to Store</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "../../VS_Code"
+		},
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+		"github-actions.use-enterprise": true,
+		"github-actions.workflows.pinned.refresh.enabled": true
+	}
+}

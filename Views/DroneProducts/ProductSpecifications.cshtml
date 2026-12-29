@@ -1,0 +1,202 @@
+@model DroneProductsApi.Models.DroneProduct
+@using DroneProductsApi.Models
+@{
+    ViewData["Title"] = "Product Specifications";
+    var specs = ViewBag.Specifications as ProductSpecifications;
+    var camera = ViewBag.Camera as SpecificationCamera;
+    var battery = ViewBag.Battery as SpecificationBattery;
+}
+
+<link rel="stylesheet" href="~/css/drone-store.css" />
+
+<div class="drone-store-bg">
+    <div class="container-fluid p-4">
+        <div classSpecs ="row mb-4">
+            <div class="col-12">
+                <div class="store-header text-white p-4">
+                    <h2 class="mb-0">🔧 Product Specifications</h2>
+                    <p class="mb-0 mt-2 opacity-75">Detailed Technical Information — loaded from ProductSpecifications tables</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card drone-card h-100">
+                    <img src="@(!string.IsNullOrEmpty(Model?.ImageUrl) ? Model.ImageUrl : "/images/Drone_1.jpeg")"
+                         class="card-img-top"
+                         alt="@(Model?.Name ?? "Drone")"
+                         style="height: 300px; object-fit: cover;">
+                    <div class="card-body">
+                        <h4 class="card-title text-center">@(Model?.Name ?? "Professional Drone")</h4>
+                        <div class="price-tag text-center mb-3">@DroneProductsApi.PriceFormat.Usd(Model?.Price ?? 999.99m)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card drone-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">📋 Technical Specifications</h5>
+                        <div class="specifications-grid">
+                            @if (specs != null)
+                            {
+                                <div class="spec-item"><strong>Sensor:</strong> @specs.Sensor</div>
+                                <div class="spec-item"><strong>Photo Resolution:</strong> @specs.PhotoResolution</div>
+                                <div class="spec-item"><strong>Video Resolution:</strong> @specs.VideoResolution</div>
+                                <div class="spec-item"><strong>Gimbal:</strong> @specs.GimbalType</div>
+                                <div class="spec-item"><strong>Transmission:</strong> @specs.TransmissionSystem</div>
+                                <div class="spec-item"><strong>Max Range:</strong> @specs.MaxTransmissionRange</div>
+                                <div class="spec-item"><strong>Live View:</strong> @specs.LiveViewQuality</div>
+                                <div class="spec-item"><strong>Max Flight Time:</strong> @specs.MaxFlightTime</div>
+                                <div class="spec-item"><strong>Max Speed:</strong> @specs.MaxSpeed</div>
+                                <div class="spec-item"><strong>Wind Resistance:</strong> @specs.MaxWindResistance</div>
+                                <div class="spec-item"><strong>Obstacle Sensing:</strong> @specs.ObstacleSensing</div>
+                                <div class="spec-item"><strong>GNSS:</strong> @specs.GNSS</div>
+                                <div class="spec-item"><strong>Weight:</strong> @specs.Weight</div>
+                                <div class="spec-item"><strong>Operating Temp:</strong> @specs.OperatingTemperature</div>
+                                <div class="spec-item"><strong>Updated:</strong> @specs.UpdatedAt.ToString("yyyy-MM-dd")</div>
+                            }
+                            else
+                            {
+                                <div class="spec-item text-muted">
+                                    No detailed specifications stored for this product yet.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related tables: Camera & Battery (FK → ProductSpecifications) -->
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card drone-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">📸 Camera Specifications</h5>
+                        @if (camera != null)
+                        {
+                            <ul class="list-unstyled specifications-grid">
+                                <li class="spec-item"><strong>Sensor Type:</strong> @camera.SensorType</li>
+                                <li class="spec-item"><strong>Effective Pixels:</strong> @camera.EffectivePixels</li>
+                                <li class="spec-item"><strong>Lens FOV:</strong> @camera.LensFOV</li>
+                                <li class="spec-item"><strong>ISO Range:</strong> @camera.IsoRange</li>
+                                <li class="spec-item"><strong>Photo Formats:</strong> @camera.PhotoFormats</li>
+                                <li class="spec-item"><strong>Video Formats:</strong> @camera.VideoFormats</li>
+                                <li class="spec-item"><strong>Storage:</strong> @camera.SupportedSDCards</li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">No camera record linked for this product.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card drone-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">🔋 Battery Specifications</h5>
+                        @if (battery != null)
+                        {
+                            <ul class="list-unstyled specifications-grid">
+                                <li class="spec-item"><strong>Battery Type:</strong> @battery.BatteryType</li>
+                                <li class="spec-item"><strong>Capacity:</strong> @battery.Capacity</li>
+                                <li class="spec-item"><strong>Voltage:</strong> @battery.Voltage</li>
+                                <li class="spec-item"><strong>Charging Time:</strong> @battery.ChargingTime</li>
+                                <li class="spec-item"><strong>Max Flight Time:</strong> @battery.MaxFlightTime</li>
+                                <li class="spec-item"><strong>Operating Temp:</strong> @battery.OperatingTemp</li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">No battery record linked for this product.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card drone-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">🛡️ Safety Features</h5>
+                        <ul class="list-unstyled">
+                            <li>✅ Return to Home</li>
+                            <li>✅ Low Battery Alert</li>
+                            <li>✅ Geofencing</li>
+                            <li>✅ Emergency Landing</li>
+                            <li>✅ Wind Resistance</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="card drone-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">📱 Smart Features</h5>
+                        <ul class="list-unstyled">
+                            <li>@(Model?.HasActiveTrack == true ? "✅" : "—") ActiveTrack 4.0</li>
+                            <li>@(Model?.HasQuickShots == true ? "✅" : "—") QuickShots</li>
+                            <li>@(Model?.HasHyperlapse == true ? "✅" : "—") Hyperlapse</li>
+                            <li>@(Model?.HasPanoramaMode == true ? "✅" : "—") Panorama Mode</li>
+                            <li>@(Model?.HasFPVMode == true ? "✅" : "—") FPV Mode</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="card drone-card h-100">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">📦 What's in the Box</h5>
+                        <ul class="list-unstyled">
+                            <li>1x @(Model?.Name ?? "Drone")</li>
+                            <li>1x Remote Controller</li>
+                            <li>1x Intelligent Flight Battery</li>
+                            <li>1x Battery Charging Hub</li>
+                            <li>1x Quick Start Guide</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card drone-card">
+                    <div class="card-body">
+                        <h5 class="card-title">🎯 Quick Actions</h5>
+                        <div class="row">
+                            <div class="col-md-3 mb-2">
+                                <a href="/DroneProducts" class="btn btn-create w-100">
+                                    🏠 Back to Store
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <a href="/DroneProducts/Details/@(Model?.Id ?? 1)" class="btn btn-details w-100">
+                                    👁️ Product Details
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <a href="/DroneProducts/Edit/@(Model?.Id ?? 1)" class="btn btn-edit w-100">
+                                    ✏️ Edit Product
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-2">
+                                <a href="/Payment?amount=@(Model?.Price ?? 999.99m)&productName=@(Model?.Name ?? "Professional Drone")" class="btn btn-payment w-100">
+                                    💳 Buy Now - Secure Payment
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

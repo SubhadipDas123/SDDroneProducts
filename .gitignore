@@ -1,0 +1,27 @@
+# ── Local environment / secrets ──
+.env
+.env.local
+.env.*.local
+
+# ── .NET build output ──
+bin/
+obj/
+*.user
+*.suo
+
+# ── Local databases ──
+*.db
+*.db-shm
+*.db-wal
+
+# ── Node ──
+node_modules/
+npm-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ── OS / editor ──
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

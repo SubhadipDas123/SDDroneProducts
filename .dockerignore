@@ -1,0 +1,25 @@
+# Never send these into the Docker build context
+bin/
+obj/
+.git/
+.github/
+.vscode/
+.devcontainer/
+.sixth/
+
+# Logs & local runtime state
+*.log
+*.pid
+backend.log
+frontend.log
+backend.pid
+frontend.pid
+
+# Local SQLite state (the container creates its own in /app/data)
+*.db
+*.db-shm
+*.db-wal
+Data/Sqlite_Db/*.dbo
+
+# OS noise
+.DS_Store

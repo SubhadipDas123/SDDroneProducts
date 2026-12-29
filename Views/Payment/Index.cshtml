@@ -1,0 +1,105 @@
+@model DroneProductsApi.Models.PaymentRequest
+
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<link rel="stylesheet" href="~/css/drone-store.css" />
+
+<div class="drone-store-bg">
+    <div class="container-fluid p-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="store-header text-white p-4">
+                    <h2 class="mb-0">💳 Secure Payment</h2>
+                    <p class="mb-0 mt-2 opacity-75">Complete your drone purchase</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card drone-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Order Summary</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <p><strong>Product:</strong> @Model.ProductName</p>
+                                <p><strong>Amount:</strong> @DroneProductsApi.PriceFormat.Usd(Model.Amount)</p>
+                            </div>
+                        </div>
+
+                        <form asp-action="ProcessPayment" method="post">
+                            <input type="hidden" asp-for="Amount" />
+                            <input type="hidden" asp-for="ProductName" />
+                            <!-- Stripe Payment Gateway: pmc_1Tmc9V04qGaW5eU07WptnNge -->
+                            <input type="hidden" name="StripeGatewayId" value="pmc_1Tmc9V04qGaW5eU07WptnNge" />
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="CustomerName" class="form-label">Full Name</label>
+                                    <input asp-for="CustomerName" class="form-control" required />
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="Email" class="form-label">Email</label>
+                                    <input asp-for="Email" type="email" class="form-control" required />
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label asp-for="Address" class="form-label">Address</label>
+                                <textarea asp-for="Address" class="form-control" rows="3" required></textarea>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <button type="submit" class="btn btn-payment w-100">
+                                        💳 Process Payment
+                                    </button>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <a href="/DroneProducts/ProductSpecifications" class="btn btn-secondary w-100">
+                                        ← Back to Specifications
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Stripe Payment Element (mounted by wwwroot/js/payment.js) -->
+                        <div class="mt-4">
+                            <h6 class="card-title">💳 Card Details (Stripe Elements)</h6>
+                            <div id="payment-element" class="p-2 border rounded bg-white">
+                                <!-- Stripe payment element mounts here -->
+                            </div>
+                            <input type="hidden" id="client-secret" value="" />
+                        </div>
+
+                        <!-- Card Specifications -->
+                        <div class="mt-4">
+                            <h6 class="card-title">🏦 Card Specifications</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled mb-0">
+                                        <li>✅ <strong>Accepted Cards:</strong> Visa, Mastercard, American Express, Discover, JCB, Diners Club</li>
+                                        <li>✅ <strong>Currencies:</strong> USD (primary), EUR, GBP, AUD, CAD</li>
+                                        <li>✅ <strong>Security:</strong> PCI-DSS Level 1 compliant, TLS 1.2+ encrypted</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled mb-0">
+                                        <li>✅ <strong>Authentication:</strong> 3D Secure (3DS2) / SCA supported</li>
+                                        <li>✅ <strong>Processing:</strong> Handled securely by Stripe — card data never touches this server</li>
+                                        <li>✅ <strong>Gateway:</strong> pmc_1Tmc9V04qGaW5eU07WptnNge</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script src="~/js/payment.js"></script>

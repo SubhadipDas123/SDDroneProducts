@@ -191,10 +191,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Homepage → the .NET DroneProducts store page (Views/DroneProducts/Index.cshtml).
-  // If the backend is unreachable, fall back to the static OrderForm.html page.
-  if (pathname === '/' || pathname === '/index.html' || pathname === '/DroneProducts') {
-    proxy(req, res, '/DroneProducts', '/OrderForm.html');
+  // Homepage → the product detail page (Detail.html, also served by the .NET
+  // backend at /Detail.html). Proxies to the backend when it is reachable and
+  // falls back to the static Detail.html file when the backend is offline.
+  if (pathname === '/' || pathname === '/index.html' || pathname === '/Detail' || pathname === '/Home') {
+    proxy(req, res, '/Detail.html', '/Detail.html');
     return;
   }
 

@@ -55,11 +55,14 @@ function isHealth(pathname) {
   return pathname === '/healthz';
 }
 
-/** Forward the request to the .NET backend and pipe the response back. */
-function proxy(req, res) {
+/** Forward the request to the .NET backend and pipe the response back.
+ *  targetPath overrides req.url (used so "/" proxies to the DroneProducts homepage).
+ *  If the backend is unreachable and fallbackRel is given, serve that static file. */
+function proxy(req, res, targetPath, fallbackRel) {
+  const upstreamPath = targetPath || req.url;
   let target;
   try {
-    target = new URL(API_TARGET + req.url);
+    target = new URL(API_TARGET + upstreamPath);
   } catch (e) {
     res.writeHead(502, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Bad API_TARGET', apiTarget: API_TARGET }));
@@ -107,6 +110,11 @@ function proxy(req, res) {
 
   upstream.on('error', (err) => {
     if (!res.headersSent) {
+      // Backend down: for the homepage, fall back to the static OrderForm page.
+      if (fallbackRel) {
+        serveStatic(req, res, fallbackRel);
+        return;
+      }
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         error: 'Backend API is unreachable',
@@ -180,6 +188,13 @@ const server = http.createServer((req, res) => {
 
   if (isProxyPath(pathname)) {
     proxy(req, res);
+    return;
+  }
+
+  // Homepage → the .NET DroneProducts store page (Views/DroneProducts/Index.cshtml).
+  // If the backend is unreachable, fall back to the static OrderForm.html page.
+  if (pathname === '/' || pathname === '/index.html' || pathname === '/DroneProducts') {
+    proxy(req, res, '/DroneProducts', '/OrderForm.html');
     return;
   }
 

@@ -110,7 +110,11 @@ function proxy(req, res, targetPath, fallbackRel) {
 
   upstream.on('error', (err) => {
     if (!res.headersSent) {
-      // Backend down: for the homepage, fall back to the static OrderForm page.
+      // Backend down: serve the bundled static fallback (JSON or page) if given.
+      if (fallbackRel && fallbackRel.startsWith('json:')) {
+        serveJsonFallback(res, fallbackRel.slice(5), target.pathname);
+        return;
+      }
       if (fallbackRel) {
         serveStatic(req, res, fallbackRel);
         return;
@@ -125,6 +129,43 @@ function proxy(req, res, targetPath, fallbackRel) {
   });
 
   req.pipe(upstream);
+}
+
+/** Serve the bundled product catalog JSON (offline fallback for /api/ApiDroneProducts).
+ *  Supports /api/ApiDroneProducts and /api/ApiDroneProducts/{id}. */
+function serveJsonFallback(res, relPath, requestPath) {
+  const file = path.join(WWWROOT, relPath);
+  let body;
+  try {
+    body = fs.readFileSync(file, 'utf8');
+  } catch (e) {
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Fallback data not found', file: relPath }));
+    return;
+  }
+
+  // /api/ApiDroneProducts/{id} -> single product from the array
+  const m = requestPath.match(/\/api\/apidroneproducts\/(\d+)$/i);
+  if (m) {
+    try {
+      const list = JSON.parse(body);
+      const one = list.find((p) => String(p.id) === m[1]);
+      if (one) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(one));
+        return;
+      }
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Product not found', id: m[1] }));
+      return;
+    } catch (e) { /* fall through to raw body */ }
+  }
+
+  res.writeHead(200, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'X-Data-Source': 'static-fallback'
+  });
+  res.end(body);
 }
 
 /** Serve a file from wwwroot (or the repo root) with path-traversal protection. */
@@ -187,6 +228,12 @@ const server = http.createServer((req, res) => {
   }
 
   if (isProxyPath(pathname)) {
+    // The product catalog has a bundled JSON fallback so the hosted site
+    // (Hostinger, without the .NET backend) still renders the Detail page.
+    if (/^\/api\/apidroneproducts(\/\d+)?$/i.test(pathname) && (req.method === 'GET' || req.method === 'HEAD')) {
+      proxy(req, res, undefined, 'json:data/droneproducts.json');
+      return;
+    }
     proxy(req, res);
     return;
   }
